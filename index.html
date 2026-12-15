@@ -227,6 +227,7 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--rose)}
 
  <div class="bars" id="bars"></div>
  <div class="tools">
+  <button type="button" id="music" hidden aria-label="Bật hoặc tắt nhạc nền"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
  </div>
  <button class="navzone" id="prevZ" aria-label="Trang trước"></button>
  <button class="navzone" id="nextZ" aria-label="Trang sau"></button>
@@ -343,6 +344,7 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--rose)}
   </div>
  </section>
 <div id="toast" role="status"></div>
+ <audio id="bgm" loop preload="auto"></audio>
 </div>
 
 <script>
@@ -376,7 +378,7 @@ tick();setInterval(tick,1000);
 
 const toast=document.getElementById('toast');let tt;
 const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),3200);};
-const V='?v=1';
+const V='?v=2';
 const POS={cover:{x:42,y:30},letter:{x:50,y:44},a1:{x:50,y:55}};const nat={};const fslots=[...document.querySelectorAll('[data-slot]')];
 const fit=el=>{const k=el.dataset.slot,p=POS[k]||{},n=nat[k],z=Math.max(1,p.z||1);el.style.backgroundPosition=(p.x??50)+'% '+(p.y??50)+'%';
  if(!n||z===1){el.style.backgroundSize='cover';return;}const ew=el.clientWidth,eh=el.clientHeight;if(!ew||!eh)return;
@@ -384,7 +386,12 @@ const fit=el=>{const k=el.dataset.slot,p=POS[k]||{},n=nat[k],z=Math.max(1,p.z||1
 addEventListener('resize',()=>fslots.forEach(el=>el.classList.contains('has')&&fit(el)));
 fslots.forEach(el=>{const u='img/'+el.dataset.slot+'.jpg'+V;const im=new Image();
  im.onload=()=>{nat[el.dataset.slot]={w:im.naturalWidth,h:im.naturalHeight};el.style.backgroundImage=`url("${u}")`;el.classList.add('has');fit(el);};im.src=u;});
-window.__startMusic=()=>{};
+const bgm=document.getElementById('bgm'),mb=document.getElementById('music');let wantPlay=false;
+bgm.addEventListener('canplay',()=>{mb.hidden=false;},{once:true});
+bgm.src='music.mp3'+V;
+bgm.addEventListener('play',()=>mb.classList.add('on'));bgm.addEventListener('pause',()=>mb.classList.remove('on'));
+mb.addEventListener('click',e=>{e.stopPropagation();if(bgm.paused){wantPlay=true;bgm.play().catch(()=>say('Chưa phát được nhạc.'));}else{wantPlay=false;bgm.pause();}});
+window.__startMusic=()=>{wantPlay=true;bgm.play().catch(()=>{});};
 
 const out=document.getElementById('out');
 document.getElementById('rsvp').addEventListener('submit',async e=>{e.preventDefault();
