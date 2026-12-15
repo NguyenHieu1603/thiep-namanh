@@ -327,7 +327,7 @@ input[type=text]:focus,textarea:focus{outline:0;border-color:var(--rose)}
      <label><input type="radio" name="go" value="Mình chưa chắc">Chưa chắc</label>
      <label><input type="radio" name="go" value="Mình không đến được">Không đến</label>
     </div>
-    <button class="btn fill" type="submit" style="margin-top:4px">Sao chép lời chúc</button>
+    <button class="btn fill" type="submit" style="margin-top:4px">Gửi lời chúc</button>
    </form>
    <div id="out"></div>
   </div>
@@ -392,8 +392,13 @@ document.getElementById('rsvp').addEventListener('submit',async e=>{e.preventDef
  const txt=`Gửi ${D.name}: ${g}!${msg?'\n'+msg:''}\n– ${nm}`;
  out.style.display='block';
  const btn=e.target.querySelector('button[type=submit]'),lbl=btn.textContent;
+ btn.disabled=true;btn.textContent='Đang gửi…';
+ let ok=false;
+ try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:'f1c2a8ea-9756-4c87-bdff-7e3b81a922fd',subject:`Lời chúc từ ${nm}`,from_name:'Thiệp mời Nam Anh',name:nm,message:msg||'(không có lời nhắn)','Có đến không':g})});
+  const j=await r.json();ok=!!(j&&j.success);}catch(_){}
  btn.disabled=false;btn.textContent=lbl;
- try{await navigator.clipboard.writeText(txt);out.textContent=txt+'\n\nMình đã sao chép lời chúc giúp bạn. Dán vào Zalo hoặc Messenger để gửi nhé.';}catch(_){out.textContent=txt+'\n\nHãy sao chép đoạn trên để gửi nhé.';}
+ if(ok){out.textContent='Đã gửi lời chúc tới '+D.name+'. Cảm ơn bạn nhiều nha ❤';e.target.reset();return;}
+ try{await navigator.clipboard.writeText(txt);out.textContent=txt+'\n\nChưa gửi được, mình đã sao chép giúp bạn. Dán vào Zalo hoặc Messenger để gửi nhé.';}catch(_){out.textContent=txt+'\n\nHãy sao chép đoạn trên để gửi nhé.';}
 });
 
 }
