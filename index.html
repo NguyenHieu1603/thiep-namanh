@@ -378,7 +378,7 @@ tick();setInterval(tick,1000);
 
 const toast=document.getElementById('toast');let tt;
 const say=m=>{toast.textContent=m;toast.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('on'),3200);};
-const V='?v=2';
+const V='?v=3';
 const POS={cover:{x:42,y:30},letter:{x:50,y:44},a1:{x:50,y:55}};const nat={};const fslots=[...document.querySelectorAll('[data-slot]')];
 const fit=el=>{const k=el.dataset.slot,p=POS[k]||{},n=nat[k],z=Math.max(1,p.z||1);el.style.backgroundPosition=(p.x??50)+'% '+(p.y??50)+'%';
  if(!n||z===1){el.style.backgroundSize='cover';return;}const ew=el.clientWidth,eh=el.clientHeight;if(!ew||!eh)return;
